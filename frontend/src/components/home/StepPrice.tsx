@@ -1,0 +1,103 @@
+import { useEffect, useMemo, useState } from 'react';
+import { money } from '../../lib/format';
+import type { PriceCheck, Product } from '../../lib/types';
+import { prefersStill, useInView } from '../../lib/useInView';
+
+/**
+ * Step 03 — "Pay the right price". FORya checks retailers one by one (each price counts up as it
+ * arrives), then the rows sort themselves so the best price rises to the top, and the saving is
+ * called out. Loops while on screen.
+ */
+type Phase = 'idle' | 'checking' | 'sorted';
+
+const ROW = 52; // px between rows
+
+export function StepPrice({ product, check }: { product: Product; check: PriceCheck }) {
+  const [ref, inView] = useInView<HTMLDivElement>();
+  const still = prefersStill();
+
+  // Show the brand's own price first and the cheapest last, so sorting has somewhere to go.
+  const offers = useMemo(() => {
+    const own = check.offers.find((o) => o.retailer === product.brand) ?? check.offers[check.offers.length - 1];
+    const rest = check.offers.filter((o) => o !== own).sort((a, b) => b.price - a.price).slice(0, 3);
+    return [own, ...rest];
+  }, [check, product.brand]);
+  const sortedIdx = useMemo(() => [...offers].map((o, i) => [o.price, i] as const).sort((a, b) => a[0] - b[0]).map(([, i]) => i), [offers]);
+  const best = offers[sortedIdx[0]];
+  const saving = Math.round((1 - best.price / product.price) * 100);
+
+  const [phase, setPhase] = useState<Phase>(still ? 'sorted' : 'idle');
+  const [arrived, setArrived] = useState(still ? offers.length : 0);
+  const [cycle, setCycle] = useState(0);
+
+  useEffect(() => {
+    if (!inView || still) return;
+    const timers: number[] = [];
+    const at = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
+    setPhase('checking');
+    setArrived(0);
+    offers.forEach((_, n) => at(500 + n * 650, () => setArrived(n + 1)));
+    at(500 + offers.length * 650 + 300, () => setPhase('sorted'));
+    at(500 + offers.length * 650 + 4200, () => setCycle((c) => c + 1));
+    return () => timers.forEach(clearTimeout);
+  }, [inView, still, cycle, offers]);
+
+  return (
+    <div ref={ref} className={`step-art sp-art is-${phase}`} aria-label={`Price check: best price ${money(best.price)} at ${best.retailer}`}>
+      <div className="sp-head">
+        <img src={product.imageUrl} alt="" />
+        <div>
+          <span className="brand-label">{product.brand}</span>
+          <span className="sp-name">{product.name}</span>
+        </div>
+        <span className="sp-status">
+          {phase === 'sorted' ? (
+            'Best price found'
+          ) : (
+            <>
+              <i className="sp-spin" /> Checking {offers.length} sellers
+            </>
+          )}
+        </span>
+      </div>
+
+      <div className="sp-rows" style={{ height: offers.length * ROW }}>
+        {offers.map((o, i) => {
+          const pos = phase === 'sorted' ? sortedIdx.indexOf(i) : i;
+          const isBest = phase === 'sorted' && o === best;
+          return (
+            <div key={o.retailer + i} className={`sp-row ${i < arrived ? 'is-in' : ''} ${isBest ? 'is-best' : ''}`} style={{ transform: `translateY(${pos * ROW}px)` }}>
+              <span className="sp-retailer">
+                {o.retailer}
+                {o.kind === 'resale' && <span className="sp-kind">Pre-owned</span>}
+                {isBest && <span className="badge badge-ink sp-best">Best</span>}
+              </span>
+              <span className="price">{i < arrived ? <CountUp to={o.price} key={cycle} /> : <i className="sp-shimmer" />}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="sp-saving">
+        You save <b>{saving}%</b> against the brand’s own price
+      </div>
+    </div>
+  );
+}
+
+function CountUp({ to }: { to: number }) {
+  const [v, setV] = useState(prefersStill() ? to : 0);
+  useEffect(() => {
+    if (prefersStill()) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 550);
+      setV(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return <>{money(to >= 200 ? Math.round(v) : Math.round(v * 100) / 100)}</>;
+}

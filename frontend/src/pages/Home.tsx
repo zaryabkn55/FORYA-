@@ -3,26 +3,40 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { Photo } from '../components/Photo';
 import { PriceCheck } from '../components/PriceCheck';
-import { VerdictChip } from '../components/Bits';
+import { StepMoment } from '../components/home/StepMoment';
+import { StepLook } from '../components/home/StepLook';
+import { StepPrice } from '../components/home/StepPrice';
+import { Lookbook, type FeaturedLook } from '../components/home/Lookbook';
+import { LiveLook } from '../components/home/LiveLook';
 import { CATALOGUE, bestNewPrice, priceCheckFor, productById } from '../lib/catalogue';
 import { money } from '../lib/format';
-import { img, type ImageKey } from '../lib/imagery';
+import { img } from '../lib/imagery';
 import { buildLook } from '../lib/layout';
 import { useSession } from '../lib/session';
 import { useReveal } from '../lib/useReveal';
 import './home.css';
+import './home-motion.css';
 
 const PROMPTS = ['Wedding on Saturday', 'Job interview', 'Dinner in Mayfair', 'Lisbon weekend'];
 
-const MOMENTS: { title: string; note: string; image: ImageKey }[] = [
-  { title: 'Cocktail hour', note: 'Black, but make it interesting.', image: 'edCocktail' },
-  { title: 'The work day', note: 'Quietly sharp.', image: 'edWorkday' },
-  { title: 'Dinner out', note: 'Let the city do the lighting.', image: 'edDinner' },
-  { title: 'The weekend away', note: 'One bag. Every outfit.', image: 'edWeekend' },
-  { title: 'The summer party', note: 'Colour, fully committed.', image: 'edParty' },
-  { title: 'Saturday coffee', note: 'Effortless, apparently.', image: 'edCoffee' },
+// Featured looks for the pinned lookbook. Photos live in public/images/looks.
+const LOOKS: FeaturedLook[] = [
+  { src: '/images/looks/look-01.webp', moment: 'Drinks in Chelsea', when: 'Fri · 8pm · 14°', note: 'Gold buttons do the talking.', alt: 'A fitted brown knit dress with gold buttons and a gold bag, at night' },
+  { src: '/images/looks/look-02.webp', moment: 'Paris, after dark', when: 'Sat · 9pm · 21°', note: 'Polka dots, rue de Rivoli.', alt: 'A cream polka-dot mini dress with a black bag in Paris at dusk' },
+  { src: '/images/looks/look-03.webp', moment: 'The members’ club', when: 'Thu · 9pm · 9°', note: 'Leopard, but make it velvet.', alt: 'A leopard velvet jacket over black denim in a candle-lit bar' },
+  { src: '/images/looks/look-04.webp', moment: 'Lunch on the water', when: 'Sun · 1pm · 27°', note: 'Backless. Obviously.', alt: 'A black satin halter dress by a yacht' },
+  { src: '/images/looks/look-05.webp', moment: 'Opera night', when: 'Wed · 7pm · 6°', note: 'Knit dress, knee boots, done.', alt: 'A black knit dress, sheer tights and knee-high boots' },
+  { src: '/images/looks/look-06.webp', moment: 'Sunday errands', when: 'Sun · 11am · 11°', note: 'Off duty, on purpose.', alt: 'A navy half-zip jumper, leggings and trainers on a London street' },
+  { src: '/images/looks/look-07.webp', moment: 'Brunch in Mayfair', when: 'Sat · 11am · 12°', note: 'Shearling season starts here.', alt: 'A black jacket with a shearling collar over jeans in Mayfair' },
+  { src: '/images/looks/look-08.webp', moment: 'A week in the Dolomites', when: '6 days · 22°', note: 'Pack light, look right.', alt: 'A light gilet, pink tee and cargo trousers by an alpine lake' },
 ];
-const BRANDS = ['Zara', 'Uniqlo', 'COS', 'Massimo Dutti', 'Reiss', 'Sandro', 'Gucci', 'Dior', 'Fendi'];
+
+// Brands in the FORYA catalogue, high street and luxury alternating.
+const BRANDS: { key: string; name: string }[] = [
+  { key: 'zara', name: 'Zara' }, { key: 'loro-piana', name: 'Loro Piana' }, { key: 'hm', name: 'H&M' }, { key: 'sandro', name: 'Sandro' },
+  { key: 'dior', name: 'Dior' }, { key: 'cos', name: 'COS' }, { key: 'moncler', name: 'Moncler' }, { key: 'asos', name: 'ASOS' },
+  { key: 'massimo-dutti', name: 'Massimo Dutti' }, { key: 'uniqlo', name: 'Uniqlo' }, { key: 'allsaints', name: 'AllSaints' }, { key: 'farfetch', name: 'Farfetch' },
+];
 
 const WEDDING = ['p-linen-shirt', 'p-linen-blazer', 'p-linen-trousers', 'p-leather-belt', 'p-suede-loafers'];
 
@@ -126,9 +140,7 @@ export default function Home() {
               {[0, 1].map((pass) => (
                 <div className="marquee-set" key={pass} aria-hidden={pass === 1}>
                   {BRANDS.map((b) => (
-                    <span key={b} className="brand-strip-name">
-                      {b}
-                    </span>
+                    <img key={b.key} className={`brand-logo brand-logo-${b.key}`} src={`/images/brands/${b.key}.webp`} alt={pass === 0 ? b.name : ''} loading="lazy" />
                   ))}
                 </div>
               ))}
@@ -147,40 +159,19 @@ export default function Home() {
         </div>
         <div className="steps" data-reveal-stagger>
           <article className="step">
-            <div className="step-art step-art-moments">
-              {['Wedding · Sat', 'Interview · Mon', 'Lisbon · 18 days'].map((t, i) => (
-                <div className="mini-moment" key={t} style={{ transform: `translateX(${i * 14}px)` }}>
-                  <Icon name="calendar" size={16} /> {t}
-                </div>
-              ))}
-            </div>
+            <StepMoment />
             <span className="step-num">01</span>
             <h3 className="h3">Add your moment</h3>
             <p className="body">Type it in or sync your calendar. We pull in the date, the place and the forecast.</p>
           </article>
           <article className="step">
-            <Photo src={img('edStyling')} alt="A striped shirt, dark denim and a quilted bag" className="step-art" />
+            <StepLook />
             <span className="step-num">02</span>
             <h3 className="h3">Build the look</h3>
             <p className="body">Drag pieces onto your canvas. Mix what you own with what you've saved, high street to high end.</p>
           </article>
           <article className="step">
-            <div className="step-art step-art-price">
-              <div className="mini-offer">
-                <span>{heroCheck.offers.filter((o) => o.retailer !== heroPiece.brand).slice(-1)[0].retailer}</span>
-                <span className="price">{money(heroCheck.offers.filter((o) => o.retailer !== heroPiece.brand).slice(-1)[0].price)}</span>
-              </div>
-              <div className="mini-offer">
-                <span>{heroPiece.brand}</span>
-                <span className="price">{money(heroPiece.price)}</span>
-              </div>
-              <div className="mini-offer is-best">
-                <span>
-                  {heroCheck.best.retailer} <span className="badge badge-ink" style={{ height: 18, fontSize: 10 }}>Best</span>
-                </span>
-                <span className="price">{money(heroCheck.best.price)}</span>
-              </div>
-            </div>
+            <StepPrice product={heroPiece} check={heroCheck} />
             <span className="step-num">03</span>
             <h3 className="h3">Pay the right price</h3>
             <p className="body">Every piece gets a price check across retailers and resale, so you know when to buy and where.</p>
@@ -188,36 +179,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Moments gallery ------------------------------------------------------------------- */}
-      <section className="section" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <div className="row between wrap" style={{ alignItems: 'flex-end', gap: 16, marginBottom: 28 }}>
-            <h2 className="h1">
-              Every moment <span className="wink">has a look.</span>
-            </h2>
-            <button className="btn btn-secondary" onClick={() => go('')}>
-              Add yours <Icon name="arrowRight" size={18} />
-            </button>
-          </div>
-        </div>
-        <div className="container">
-          <div className="moments-rail scroll-x" data-reveal-stagger>
-            {MOMENTS.map((m) => (
-              <button key={m.title} className="moment-tile" onClick={() => go(m.title.replace(/^The /, ''))}>
-                <Photo src={img(m.image)} alt="" ratio="3 / 4" zoom />
-                <div className="moment-tile-text">
-                  <span className="h3" style={{ color: 'var(--paper)' }}>
-                    {m.title}
-                  </span>
-                  <span className="wink" style={{ fontSize: 20, color: 'var(--paper)' }}>
-                    {m.note}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Featured looks: pinned, scroll-driven lookbook ------------------------------------ */}
+      <Lookbook looks={LOOKS} onPick={(m) => go(m)} />
 
       {/* Price check ----------------------------------------------------------------------- */}
       <section className="price-feature" id="price-check" data-reveal>
@@ -249,46 +212,7 @@ export default function Home() {
 
       {/* Buy the look for less ------------------------------------------------------------- */}
       <section className="section container">
-        <div className="look-feature">
-          <div className="look-canvas">
-            {look.pieces.map((pc) => {
-              const p = productById(pc.productId)!;
-              return <img key={pc.id} src={p.imageUrl} alt={p.name} style={{ left: `${pc.x}%`, top: `${pc.y}%`, width: `${pc.w}%` }} />;
-            })}
-            <span className="hand look-note" style={{ left: '6%', top: '8%' }}>
-              Linen, for Saturday.
-            </span>
-            <span className="hand look-note" style={{ right: '6%', bottom: '6%' }}>
-              linen does the work ↑
-            </span>
-          </div>
-          <div className="stack" style={{ gap: 20 }}>
-            <span className="eyebrow">Buy the look for less</span>
-            <h2 className="h1">
-              One look. <span className="wink">Five pieces. One total.</span>
-            </h2>
-            <div className="look-list">
-              {look.products.map((p) => (
-                <div className="row between" key={p.id}>
-                  <span className="row" style={{ gap: 10 }}>
-                    <span className="brand-label" style={{ width: 84 }}>
-                      {p.brand}
-                    </span>
-                    <span style={{ fontSize: 15 }}>{p.name}</span>
-                  </span>
-                  <VerdictChip verdict={priceCheckFor(p).verdict} small />
-                </div>
-              ))}
-            </div>
-            <div className="row between look-total">
-              <span>
-                Look total <span className="strike">{money(look.total)}</span>
-              </span>
-              <span className="h3">{money(look.best)}</span>
-            </div>
-            <span className="small">Shopping each piece at its best new price saves {money(look.total - look.best)}.</span>
-          </div>
-        </div>
+        <LiveLook products={look.products} pieces={look.pieces} total={look.total} best={look.best} />
       </section>
 
       {/* Wardrobe -------------------------------------------------------------------------- */}
