@@ -10,7 +10,7 @@ import { prefersStill, useInView } from '../../lib/useInView';
  */
 type Phase = 'idle' | 'checking' | 'sorted';
 
-const ROW = 52; // px between rows
+const ROW = 46; // px between rows
 
 export function StepPrice({ product, check }: { product: Product; check: PriceCheck }) {
   const [ref, inView] = useInView<HTMLDivElement>();
@@ -19,7 +19,8 @@ export function StepPrice({ product, check }: { product: Product; check: PriceCh
   // Show the brand's own price first and the cheapest last, so sorting has somewhere to go.
   const offers = useMemo(() => {
     const own = check.offers.find((o) => o.retailer === product.brand) ?? check.offers[check.offers.length - 1];
-    const rest = check.offers.filter((o) => o !== own).sort((a, b) => b.price - a.price).slice(0, 3);
+    // the three cheapest other sellers, shown most expensive first
+    const rest = check.offers.filter((o) => o !== own).sort((a, b) => a.price - b.price).slice(0, 3).reverse();
     return [own, ...rest];
   }, [check, product.brand]);
   const sortedIdx = useMemo(() => [...offers].map((o, i) => [o.price, i] as const).sort((a, b) => a[0] - b[0]).map(([, i]) => i), [offers]);

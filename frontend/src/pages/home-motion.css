@@ -744,6 +744,36 @@
   opacity: 1;
 }
 
+/* --- Fit: three columns get square frames so step 03 has room for four sellers + the saving --- */
+.steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 981px) {
+  .steps .step-art {
+    aspect-ratio: 1 / 1;
+  }
+}
+.sp-rows {
+  flex: none;
+}
+.sp-row {
+  height: 40px;
+}
+
+@media (min-width: 981px) and (max-width: 1200px) {
+  .sp-art {
+    padding: 14px;
+    gap: 10px;
+  }
+  .sp-head img {
+    width: 34px;
+    height: 34px;
+  }
+  .sp-saving {
+    font-size: 11.5px;
+  }
+}
+
 /* --- Small screens ---------------------------------------------------------------------- */
 @media (max-width: 640px) {
   .lb-card {
