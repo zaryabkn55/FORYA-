@@ -7,12 +7,12 @@ import { StepMoment } from '../components/home/StepMoment';
 import { StepLook } from '../components/home/StepLook';
 import { StepPrice } from '../components/home/StepPrice';
 import { Lookbook, type FeaturedLook } from '../components/home/Lookbook';
-import { LiveLook } from '../components/home/LiveLook';
-import { CATALOGUE, bestNewPrice, priceCheckFor, productById } from '../lib/catalogue';
+import { LookBoards } from '../components/home/LookBoards';
+import { CATALOGUE, priceCheckFor, productById } from '../lib/catalogue';
 import { SHOWCASE_CHECK, SHOWCASE_PIECE, STEP_CHECK, STEP_PIECE } from '../lib/showcase';
 import { money } from '../lib/format';
 import { img } from '../lib/imagery';
-import { buildLook } from '../lib/layout';
+import { LOOK_BOARDS } from '../lib/lookBoards';
 import { useSession } from '../lib/session';
 import { useReveal } from '../lib/useReveal';
 import './home.css';
@@ -39,8 +39,6 @@ const BRANDS: { key: string; name: string }[] = [
   { key: 'massimo-dutti', name: 'Massimo Dutti' }, { key: 'uniqlo', name: 'Uniqlo' }, { key: 'allsaints', name: 'AllSaints' }, { key: 'farfetch', name: 'Farfetch' },
 ];
 
-const WEDDING = ['p-linen-shirt', 'p-linen-blazer', 'p-linen-trousers', 'p-leather-belt', 'p-suede-loafers'];
-
 export default function Home() {
   const { user } = useSession();
   const navigate = useNavigate();
@@ -60,13 +58,6 @@ export default function Home() {
   const heroPiece = productById('px-bottega-veneta-women-blacktote')!;
   const heroCheck = useMemo(() => priceCheckFor(heroPiece), [heroPiece]);
 
-  const look = useMemo(() => {
-    const products = WEDDING.map((id) => productById(id)!);
-    const pieces = buildLook(products);
-    const total = products.reduce((s, p) => s + p.price, 0);
-    const best = products.reduce((s, p) => s + Math.min(p.price, bestNewPrice(priceCheckFor(p))), 0);
-    return { products, pieces, total, best };
-  }, []);
 
   return (
     <div className="home">
@@ -211,9 +202,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Buy the look for less ------------------------------------------------------------- */}
-      <section className="section container">
-        <LiveLook products={look.products} pieces={look.pieces} total={look.total} best={look.best} />
+      {/* Shop the look: a womenswear and a menswear look, each with its total ---------------- */}
+      <section className="section container lb-section" data-reveal>
+        <div className="lb-intro">
+          <span className="eyebrow">Shop the look</span>
+          <h2 className="h1">
+            Two looks. <span className="wink">Every piece, one total.</span>
+          </h2>
+        </div>
+        <LookBoards looks={LOOK_BOARDS} />
       </section>
 
       {/* Wardrobe -------------------------------------------------------------------------- */}

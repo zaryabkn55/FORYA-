@@ -819,3 +819,161 @@
 .sp-brand .retailer-logo {
   border-radius: 4px;
 }
+
+/* --- Shop the look: two look canvases, each with its total ------------------------------ */
+.lb-intro {
+  margin-bottom: 32px;
+}
+.lb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+.lb {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 28px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.lb-head,
+.lb-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+.lb-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.lb-badge > span:last-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.lb-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--pebble);
+  font-variant-numeric: tabular-nums;
+}
+.lb-canvas {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f3ede3;
+}
+.lb-piece {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateY(16px) scale(0.92);
+  filter: drop-shadow(0 12px 14px rgba(70, 45, 25, 0.12));
+  transition: opacity 0.5s var(--ease), transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.lb-piece.is-on {
+  opacity: 1;
+  transform: none;
+}
+.lb-note {
+  position: absolute;
+  right: 6%;
+  bottom: 5%;
+  font-size: 20px;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease) 0.3s;
+}
+.lb.is-done .lb-note {
+  opacity: 1;
+}
+.lb-label {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lb-moment {
+  font-size: 13.5px;
+  color: var(--pebble);
+}
+.lb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.lb-row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 10px;
+  opacity: 0.32;
+  transition: opacity 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+.lb-row.is-on {
+  opacity: 1;
+}
+.lb-row.is-live {
+  background: #f6f1ea;
+}
+.lb-brand {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-name {
+  font-size: 14.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-price {
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lb-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 8px 2px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lb-sum {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 900px) {
+  .lb-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .lb-row {
+    grid-template-columns: 1fr auto;
+  }
+  .lb-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-piece,
+  .lb-row,
+  .lb-note {
+    transition: none;
+  }
+}
