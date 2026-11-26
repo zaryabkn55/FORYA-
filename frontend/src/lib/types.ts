@@ -57,6 +57,8 @@ export interface Offer {
   price: number;
   delivery: string;
   url?: string;
+  /** Retailer logo; when set it is shown instead of the retailer's name. */
+  logo?: string;
 }
 
 export type Verdict = 'good' | 'typical' | 'high';

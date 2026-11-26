@@ -3535,3 +3535,21 @@ a.small:hover { color: var(--flame-deep); }
 /* The separator in an eyebrow. One character, but it warms the whole label. */
 .eyebrow b,
 .eyebrow .sep { color: var(--flame); font-weight: 400; }
+
+/* Retailer logos in price checks: sized to sit on the text line they replace. */
+.retailer-logo {
+  display: inline-block;
+  height: 15px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+/* The saving line: green, because it's good news. */
+.pricecheck-saving {
+  padding: 12px 20px;
+  gap: 10px;
+  background: #eaf5ee;
+  color: #14532d;
+}

@@ -10,10 +10,18 @@ const COPY = {
   high: 'Above the usual range. Worth checking the options below.',
 };
 
-/** Phia-style price verdict + every offer we could find, new and pre-owned. */
-export function PriceCheck({ product, check }: { product: Product; check: Check }) {
-  const lo = Math.min(check.typicalLow, check.best.price) * 0.9;
-  const hi = Math.max(check.typicalHigh, product.price) * 1.08;
+/** Retailer logo when we have one, its name otherwise. */
+export function RetailerName({ name, logo }: { name: string; logo?: string }) {
+  return logo ? <img className="retailer-logo" src={logo} alt={name} /> : <>{name}</>;
+}
+
+/**
+ * Phia-style price verdict + every offer we could find, new and pre-owned.
+ * `pinAt` moves the "This price" pin, e.g. to the best price found; it defaults to the listed price.
+ */
+export function PriceCheck({ product, check, pinAt = product.price }: { product: Product; check: Check; pinAt?: number }) {
+  const lo = Math.floor((Math.min(check.typicalLow, check.best.price, pinAt) * 0.9) / 50) * 50;
+  const hi = Math.ceil((Math.max(check.typicalHigh, product.price, pinAt) * 1.08) / 50) * 50;
   const pos = (n: number) => `${((n - lo) / (hi - lo)) * 100}%`;
   const saving = product.price - check.best.price;
 
@@ -38,21 +46,21 @@ export function PriceCheck({ product, check }: { product: Product; check: Check 
       <div style={{ padding: '6px 20px 16px' }}>
         <div className="price-range" aria-hidden>
           <div className="price-range-band" style={{ left: pos(check.typicalLow), width: `calc(${pos(check.typicalHigh)} - ${pos(check.typicalLow)})` }} />
-          <div className="price-range-pin" style={{ left: pos(product.price) }} />
+          <div className="price-range-pin" style={{ left: pos(pinAt) }} />
         </div>
         <div className="row between small">
           <span>{money(lo)}</span>
-          <span>This price · {money(product.price)}</span>
+          <span>This price · {money(pinAt)}</span>
           <span>{money(hi)}</span>
         </div>
       </div>
 
       {saving > 1 && (
-        <div className="row" style={{ padding: '12px 20px', background: 'var(--surface)', gap: 10 }}>
+        <div className="row pricecheck-saving">
           <Icon name="tag" size={18} />
           <span style={{ fontSize: 14 }}>
-            <strong>Save {money(saving)}</strong> at {check.best.retailer}
-            {check.best.kind === 'resale' ? ' (pre-owned)' : ''}.
+            <strong>Saving {money(saving)}</strong> at {check.best.retailer}
+            {check.best.kind === 'resale' ? ' (pre-owned), a little win for circular fashion!' : '.'}
           </span>
         </div>
       )}
@@ -64,10 +72,10 @@ export function PriceCheck({ product, check }: { product: Product; check: Check 
               <Icon name={o.kind === 'resale' ? 'recycle' : 'bag'} size={18} />
               <div>
                 <div className="h4" style={{ fontSize: 15 }}>
-                  {o.retailer} {o === check.best && <span className="badge badge-ink" style={{ marginLeft: 6 }}>Best price</span>}
+                  <RetailerName name={o.retailer} logo={o.logo} /> {o === check.best && <span className="badge badge-ink" style={{ marginLeft: 6 }}>Best price</span>}
                 </div>
                 <div className="small">
-                  {o.condition} · {o.delivery}
+                  {[o.condition, o.delivery].filter(Boolean).join(' · ')}
                 </div>
               </div>
             </div>

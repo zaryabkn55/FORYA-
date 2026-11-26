@@ -9,6 +9,7 @@ import { StepPrice } from '../components/home/StepPrice';
 import { Lookbook, type FeaturedLook } from '../components/home/Lookbook';
 import { LiveLook } from '../components/home/LiveLook';
 import { CATALOGUE, bestNewPrice, priceCheckFor, productById } from '../lib/catalogue';
+import { SHOWCASE_CHECK, SHOWCASE_PIECE } from '../lib/showcase';
 import { money } from '../lib/format';
 import { img } from '../lib/imagery';
 import { buildLook } from '../lib/layout';
@@ -171,7 +172,7 @@ export default function Home() {
             <p className="body">Drag pieces onto your canvas. Mix what you own with what you've saved, high street to high end.</p>
           </article>
           <article className="step">
-            <StepPrice product={heroPiece} check={heroCheck} />
+            <StepPrice product={SHOWCASE_PIECE} check={SHOWCASE_CHECK} />
             <span className="step-num">03</span>
             <h3 className="h3">Pay the right price</h3>
             <p className="body">Every piece gets a price check across retailers and resale, so you know when to buy and where.</p>
@@ -206,7 +207,7 @@ export default function Home() {
               </li>
             </ul>
           </div>
-          <PriceCheck product={heroPiece} check={heroCheck} />
+          <PriceCheck product={SHOWCASE_PIECE} check={SHOWCASE_CHECK} pinAt={SHOWCASE_CHECK.best.price} />
         </div>
       </section>
 

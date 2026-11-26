@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
-import { img, type ImageKey } from '../../lib/imagery';
+import { img } from '../../lib/imagery';
 import { prefersStill, useInView } from '../../lib/useInView';
+import { Wordmark } from '../Logo';
 
 /**
  * Step 02 — "Build the look". Starts on the finished outfit, tags each piece on her, then lifts
- * the pieces out of the photo onto a FORya canvas: the flat lay the look was built from. The photo
+ * the pieces out of the photo onto a FORya Canvas: the flat lay the look was built from. The photo
  * shrinks to a pinned polaroid in the corner. Then it plays back the other way.
+ * The pieces are the ones she is actually wearing in the photo, cut out from their product shots.
  */
-type Piece = { key: ImageKey; label: string; at: [number, number]; to: [number, number]; w: number; tilt: number; left?: boolean };
+type Piece = { id: string; src: string; label: string; at: [number, number]; to: [number, number]; w: number; tilt: number; left?: boolean };
+
+const LOOK = '/images/look/';
 
 // `at` = where the piece is in the photo, `to` = where it lands on the canvas (both % of the frame).
 const PIECES: Piece[] = [
-  { key: 'stripeLinenShirt', label: 'Striped shirt', left: true, at: [49, 50], to: [50, 33], w: 25, tilt: -2 },
-  { key: 'rollneck', label: 'Knit, on the shoulders', at: [63, 37], to: [79, 31], w: 21, tilt: 4 },
-  { key: 'leatherBelt', label: 'Leather belt', left: true, at: [44, 67], to: [24, 67], w: 15, tilt: -6 },
-  { key: 'darkJeans', label: 'Dark denim', left: true, at: [37, 83], to: [50, 74], w: 19, tilt: 1 },
-  { key: 'blackShoulderBag', label: 'Bag', at: [52, 91], to: [79, 72], w: 18, tilt: 5 },
+  { id: 'shirt', src: LOOK + 'striped-shirt.webp', label: 'Striped shirt', left: true, at: [49, 50], to: [52, 32], w: 27, tilt: -2 },
+  { id: 'knit', src: LOOK + 'knit.webp', label: 'Knit, on the shoulders', at: [63, 37], to: [81, 33], w: 22, tilt: 4 },
+  { id: 'belt', src: LOOK + 'leather-belt.webp', label: 'Leather belt', left: true, at: [44, 67], to: [26, 64], w: 30, tilt: -4 },
+  { id: 'denim', src: LOOK + 'dark-denim.webp', label: 'Dark denim', left: true, at: [37, 83], to: [53, 68], w: 13, tilt: 1 },
+  { id: 'bag', src: LOOK + 'burgundy-bag.webp', label: 'Bag', at: [52, 91], to: [81, 69], w: 19, tilt: 4 },
 ];
 
 type Phase = 'photo' | 'tag' | 'canvas';
@@ -39,15 +43,14 @@ export function StepLook() {
   }, [i, inView, still]);
 
   return (
-    <div ref={ref} className={`step-art sl-art is-${phase}`} aria-label="A striped shirt, knit, belt, dark denim and a bag, broken down from the outfit onto a FORya canvas">
-      <div className="sl-grid" />
+    <div ref={ref} className={`step-art sl-art is-${phase}`} aria-label="A striped shirt, a burgundy cable knit, a tan leather belt, dark wide-leg denim and a burgundy bag, broken down from the outfit onto a FORya Canvas">
       <div className="sl-photo">
         <img src={img('edStyling')} alt="" loading="lazy" />
       </div>
 
       {PIECES.map((p, n) => (
         <div
-          key={p.key}
+          key={p.id}
           className={`sl-tag ${p.left ? 'is-left' : ''}`}
           style={{ left: `${p.at[0]}%`, top: `${p.at[1]}%`, transitionDelay: phase === 'tag' ? `${n * 0.32}s` : '0s' }}
         >
@@ -61,9 +64,9 @@ export function StepLook() {
         const [x, y] = on ? p.to : p.at;
         return (
           <img
-            key={p.key}
+            key={p.id}
             className="sl-piece"
-            src={img(p.key)}
+            src={p.src}
             alt=""
             loading="lazy"
             style={{
@@ -80,8 +83,7 @@ export function StepLook() {
       <span className="hand sl-note sl-note-a">the look</span>
       <span className="hand sl-note sl-note-b">…and where it all started ↑</span>
       <span className="sl-badge">
-        <b>FOR</b>
-        <i>ya</i> canvas
+        <Wordmark size={15} /> <span className="sl-badge-word">Canvas</span>
       </span>
     </div>
   );

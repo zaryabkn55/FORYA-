@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { money } from '../../lib/format';
 import type { PriceCheck, Product } from '../../lib/types';
 import { prefersStill, useInView } from '../../lib/useInView';
+import { RetailerName } from '../PriceCheck';
 
 /**
  * Step 03 — "Pay the right price". FORya checks retailers one by one (each price counts up as it
@@ -35,11 +36,13 @@ export function StepPrice({ product, check }: { product: Product; check: PriceCh
     if (!inView || still) return;
     const timers: number[] = [];
     const at = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
-    setPhase('checking');
+    // Fade the rows out first, then put them back in checking order, so they never cross mid-fade.
     setArrived(0);
-    offers.forEach((_, n) => at(500 + n * 650, () => setArrived(n + 1)));
-    at(500 + offers.length * 650 + 300, () => setPhase('sorted'));
-    at(500 + offers.length * 650 + 4200, () => setCycle((c) => c + 1));
+    at(380, () => setPhase('checking'));
+    const t0 = 880;
+    offers.forEach((_, n) => at(t0 + n * 650, () => setArrived(n + 1)));
+    at(t0 + offers.length * 650 + 300, () => setPhase('sorted'));
+    at(t0 + offers.length * 650 + 4200, () => setCycle((c) => c + 1));
     return () => timers.forEach(clearTimeout);
   }, [inView, still, cycle, offers]);
 
@@ -69,7 +72,7 @@ export function StepPrice({ product, check }: { product: Product; check: PriceCh
           return (
             <div key={o.retailer + i} className={`sp-row ${i < arrived ? 'is-in' : ''} ${isBest ? 'is-best' : ''}`} style={{ transform: `translateY(${pos * ROW}px)` }}>
               <span className="sp-retailer">
-                {o.retailer}
+                <RetailerName name={o.retailer} logo={o.logo} />
                 {o.kind === 'resale' && <span className="sp-kind">Pre-owned</span>}
                 {isBest && <span className="badge badge-ink sp-best">Best</span>}
               </span>
