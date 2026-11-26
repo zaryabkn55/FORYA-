@@ -7,12 +7,11 @@ import { StepMoment } from '../components/home/StepMoment';
 import { StepLook } from '../components/home/StepLook';
 import { StepPrice } from '../components/home/StepPrice';
 import { Lookbook, type FeaturedLook } from '../components/home/Lookbook';
-import { LookBoards } from '../components/home/LookBoards';
+import { ShopTheLook } from '../components/home/ShopTheLook';
 import { CATALOGUE, priceCheckFor, productById } from '../lib/catalogue';
 import { SHOWCASE_CHECK, SHOWCASE_PIECE, STEP_CHECK, STEP_PIECE } from '../lib/showcase';
 import { money } from '../lib/format';
 import { img } from '../lib/imagery';
-import { LOOK_BOARDS } from '../lib/lookBoards';
 import { useSession } from '../lib/session';
 import { useReveal } from '../lib/useReveal';
 import './home.css';
@@ -202,15 +201,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Shop the look: a womenswear and a menswear look, each with its total ---------------- */}
-      <section className="section container lb-section" data-reveal>
-        <div className="lb-intro">
-          <span className="eyebrow">Shop the look</span>
-          <h2 className="h1">
-            Two looks. <span className="wink">Every piece, one total.</span>
-          </h2>
-        </div>
-        <LookBoards looks={LOOK_BOARDS} />
+      {/* Shop the look: the look builds on a FORya Canvas, with its total --------------------- */}
+      <section className="section container">
+        <ShopTheLook />
       </section>
 
       {/* Wardrobe -------------------------------------------------------------------------- */}
