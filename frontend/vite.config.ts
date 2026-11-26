@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       // The app updates itself on the next load rather than waiting for every tab to close.
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'favicon.ico', 'favicon-32.png', 'favicon-16.png', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'FORYA',
         short_name: 'FORYA',
