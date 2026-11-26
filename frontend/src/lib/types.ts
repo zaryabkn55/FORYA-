@@ -57,7 +57,7 @@ export interface Offer {
   price: number;
   delivery: string;
   url?: string;
-  /** Retailer logo; when set it is shown instead of the retailer's name. */
+  /** Retailer's square logo mark, shown beside its name. */
   logo?: string;
 }
 

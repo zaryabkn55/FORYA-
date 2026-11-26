@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { money } from '../../lib/format';
 import type { PriceCheck, Product } from '../../lib/types';
 import { prefersStill, useInView } from '../../lib/useInView';
-import { RetailerName } from '../PriceCheck';
+import { RetailerLogo } from '../PriceCheck';
 
 /**
  * Step 03 — "Pay the right price". FORya checks retailers one by one (each price counts up as it
@@ -51,7 +51,10 @@ export function StepPrice({ product, check }: { product: Product; check: PriceCh
       <div className="sp-head">
         <img src={product.imageUrl} alt="" />
         <div>
-          <span className="brand-label">{product.brand}</span>
+          <span className="brand-label sp-brand">
+            <RetailerLogo name={product.brand} logo={check.offers.find((o) => o.retailer === product.brand)?.logo} size={18} />
+            {product.brand}
+          </span>
           <span className="sp-name">{product.name}</span>
         </div>
         <span className="sp-status">
@@ -72,7 +75,8 @@ export function StepPrice({ product, check }: { product: Product; check: PriceCh
           return (
             <div key={o.retailer + i} className={`sp-row ${i < arrived ? 'is-in' : ''} ${isBest ? 'is-best' : ''}`} style={{ transform: `translateY(${pos * ROW}px)` }}>
               <span className="sp-retailer">
-                <RetailerName name={o.retailer} logo={o.logo} />
+                <RetailerLogo name={o.retailer} logo={o.logo} size={20} />
+                {o.retailer}
                 {o.kind === 'resale' && <span className="sp-kind">Pre-owned</span>}
                 {isBest && <span className="badge badge-ink sp-best">Best</span>}
               </span>

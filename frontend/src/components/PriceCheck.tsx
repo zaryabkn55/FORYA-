@@ -10,9 +10,10 @@ const COPY = {
   high: 'Above the usual range. Worth checking the options below.',
 };
 
-/** Retailer logo when we have one, its name otherwise. */
-export function RetailerName({ name, logo }: { name: string; logo?: string }) {
-  return logo ? <img className="retailer-logo" src={logo} alt={name} /> : <>{name}</>;
+/** A retailer's square logo mark, when we have one. */
+export function RetailerLogo({ name, logo, size = 22 }: { name: string; logo?: string; size?: number }) {
+  if (!logo) return null;
+  return <img className="retailer-logo" src={logo} alt="" title={name} width={size} height={size} style={{ width: size, height: size }} />;
 }
 
 /**
@@ -69,10 +70,10 @@ export function PriceCheck({ product, check, pinAt = product.price }: { product:
         {check.offers.map((o, i) => (
           <BuyLink product={product} store={o.retailer} className={`offer ${o === check.best ? 'is-best' : ''}`} key={o.retailer + i}>
             <div className="row" style={{ gap: 10 }}>
-              <Icon name={o.kind === 'resale' ? 'recycle' : 'bag'} size={18} />
+              {o.logo ? <RetailerLogo name={o.retailer} logo={o.logo} size={30} /> : <Icon name={o.kind === 'resale' ? 'recycle' : 'bag'} size={18} />}
               <div>
                 <div className="h4" style={{ fontSize: 15 }}>
-                  <RetailerName name={o.retailer} logo={o.logo} /> {o === check.best && <span className="badge badge-ink" style={{ marginLeft: 6 }}>Best price</span>}
+                  {o.retailer} {o === check.best && <span className="badge badge-ink" style={{ marginLeft: 6 }}>Best price</span>}
                 </div>
                 <div className="small">
                   {[o.condition, o.delivery].filter(Boolean).join(' · ')}

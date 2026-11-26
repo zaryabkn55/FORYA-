@@ -3536,14 +3536,14 @@ a.small:hover { color: var(--flame-deep); }
 .eyebrow b,
 .eyebrow .sep { color: var(--flame); font-weight: 400; }
 
-/* Retailer logos in price checks: sized to sit on the text line they replace. */
+/* Retailer logo marks in price checks: small rounded squares beside the name. */
 .retailer-logo {
   display: inline-block;
-  height: 15px;
-  width: auto;
-  max-width: 120px;
-  object-fit: contain;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
   vertical-align: middle;
+  box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.06);
 }
 
 /* The saving line: green, because it's good news. */
