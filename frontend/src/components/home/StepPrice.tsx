@@ -12,7 +12,6 @@ import { RetailerLogo } from '../PriceCheck';
  */
 type Phase = 'idle' | 'intro' | 'dock' | 'checking' | 'sorted';
 
-const ROW = 46; // px between rows
 
 /** `brandMark`: the brand's wordmark, shown in place of its name at the top of the card. */
 export function StepPrice({ product, check, brandMark }: { product: Product; check: PriceCheck; brandMark?: string }) {
@@ -64,7 +63,8 @@ export function StepPrice({ product, check, brandMark }: { product: Product; che
     const t = thumb.current?.getBoundingClientRect();
     if (!h || !t || !h.height) return;
     const k = h.width / (heroImg.current!.offsetWidth || h.width); // any scaling on the page around the card
-    const inner = t.height - 8 * k; // the thumbnail's padding
+    const pad = parseFloat(getComputedStyle(thumb.current!).paddingTop) || 0;
+    const inner = t.height - 2 * pad * k; // inside the thumbnail's padding
     const s = Math.min(inner / h.height, inner / h.width);
     const dx = (t.left + t.width / 2 - (h.left + h.width / 2)) / k;
     const dy = (t.top + t.height / 2 - (h.top + h.height / 2)) / k;
@@ -83,8 +83,10 @@ export function StepPrice({ product, check, brandMark }: { product: Product; che
         </div>
       )}
       <div className="sp-head">
-        <img ref={thumb} className="sp-thumb" src={product.imageUrl} alt="" />
-        <div>
+        <div className="sp-shot">
+          <img ref={thumb} className="sp-thumb" src={product.imageUrl} alt="" />
+        </div>
+        <div className="sp-info">
           {brandMark ? (
             <img className="sp-brandmark" src={brandMark} alt={product.brand} />
           ) : (
@@ -94,24 +96,27 @@ export function StepPrice({ product, check, brandMark }: { product: Product; che
             </span>
           )}
           <span className="sp-name">{product.name}</span>
+          <span className="sp-status">
+            {phase === 'sorted' || still ? (
+              'Best price found'
+            ) : (
+              <>
+                <i className="sp-spin" /> Checking {offers.length} sellers
+              </>
+            )}
+          </span>
+          <span className="sp-saving">
+            <b>{saving}%</b> below {product.brand}’s price
+          </span>
         </div>
-        <span className="sp-status">
-          {phase === 'sorted' || still ? (
-            'Best price found'
-          ) : (
-            <>
-              <i className="sp-spin" /> Checking {offers.length} sellers
-            </>
-          )}
-        </span>
       </div>
 
-      <div className="sp-rows" style={{ height: offers.length * ROW }}>
+      <div className="sp-rows" style={{ '--n': offers.length } as CSSProperties}>
         {offers.map((o, i) => {
           const pos = phase === 'sorted' ? sortedIdx.indexOf(i) : i;
           const isBest = phase === 'sorted' && o === best;
           return (
-            <div key={o.retailer + i} className={`sp-row ${i < arrived ? 'is-in' : ''} ${isBest ? 'is-best' : ''}`} style={{ transform: `translateY(${pos * ROW}px)` }}>
+            <div key={o.retailer + i} className={`sp-row ${i < arrived ? 'is-in' : ''} ${isBest ? 'is-best' : ''}`} style={{ '--pos': pos } as CSSProperties}>
               <span className="sp-retailer">
                 <RetailerLogo name={o.retailer} logo={o.logo} size={20} />
                 {o.retailer}
@@ -122,10 +127,6 @@ export function StepPrice({ product, check, brandMark }: { product: Product; che
             </div>
           );
         })}
-      </div>
-
-      <div className="sp-saving">
-        You save <b>{saving}%</b> against the brand’s own price
       </div>
     </div>
   );

@@ -327,34 +327,62 @@
   gap: 14px;
   padding: 20px;
 }
+.sp-art {
+  container-type: inline-size;
+  --row: 40px;
+  --row-gap: 6px;
+}
+/* the piece, big, with its name and the check's status beside it */
 .sp-head {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: stretch;
+  gap: 16px;
 }
-.sp-head img:not(.sp-brandmark) {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  background: #f7f1ef;
+.sp-shot {
+  flex: none;
+  width: 46cqw;
+  height: 46cqw;
+  border-radius: 18px;
+  background: radial-gradient(120% 95% at 50% 40%, #ffffff 0%, #fbf6f4 55%, #f1e6e3 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, var(--shadow-sm);
+  overflow: hidden;
+}
+.sp-head img.sp-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  padding: 4px;
-  box-shadow: var(--shadow-sm);
+  padding: 10%;
+  filter: drop-shadow(0 12px 12px rgba(70, 25, 30, 0.2));
 }
-.sp-head > div {
+.sp-art.is-checking .sp-thumb,
+.sp-art.is-sorted .sp-thumb {
+  animation: sp-float 3.2s ease-in-out infinite;
+}
+@keyframes sp-float {
+  50% {
+    transform: translateY(-3%);
+  }
+}
+.sp-info {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
   flex: 1;
+  padding: 4px 0 2px;
 }
 .sp-name {
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .sp-status {
+  margin-top: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -383,13 +411,15 @@
 }
 .sp-rows {
   position: relative;
+  height: calc(var(--n) * (var(--row) + var(--row-gap)) - var(--row-gap));
 }
 .sp-row {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 44px;
+  height: var(--row);
+  transform: translateY(calc(var(--pos) * (var(--row) + var(--row-gap))));
   padding: 0 14px;
   border-radius: 12px;
   display: flex;
@@ -414,6 +444,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
 }
 .sp-kind {
   font-size: 10.5px;
@@ -441,15 +472,15 @@
   }
 }
 .sp-saving {
-  margin-top: auto;
-  align-self: flex-start;
-  padding: 7px 12px;
+  margin-top: 8px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: var(--good-bg);
   color: var(--good);
-  font-size: 12.5px;
+  font-size: 12px;
+  white-space: nowrap;
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(6px);
   transition: opacity 0.4s var(--ease) 0.5s, transform 0.4s var(--ease) 0.5s;
 }
 .sp-art.is-sorted .sp-saving {
@@ -733,10 +764,10 @@
 }
 
 /* --- Fit: three columns get square frames so step 03 has room for four sellers + the saving --- */
-.steps {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 @media (min-width: 981px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .steps .step-art {
     aspect-ratio: 1 / 1;
   }
@@ -744,21 +775,28 @@
 .sp-rows {
   flex: none;
 }
-.sp-row {
-  height: 40px;
-}
 
 @media (min-width: 981px) and (max-width: 1200px) {
   .sp-art {
     padding: 14px;
     gap: 10px;
+    --row: 34px;
+    --row-gap: 5px;
   }
-  .sp-head img:not(.sp-brandmark) {
-    width: 40px;
-    height: 40px;
+  .sp-row.is-best .sp-kind {
+    display: none;
+  }
+  .sp-head {
+    gap: 12px;
+  }
+  .sp-name {
+    font-size: 14px;
+  }
+  .sp-row {
+    font-size: 13px;
   }
   .sp-saving {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 }
 
@@ -777,6 +815,9 @@
   .step-art.sp-art {
     aspect-ratio: auto;
     min-height: 0;
+  }
+  .sp-row.is-best .sp-kind {
+    display: none;
   }
   .live-canvas .look-note {
     font-size: 21px;
@@ -1098,7 +1139,7 @@
 .sp-brandmark {
   display: block;
   align-self: flex-start;
-  height: 11px;
+  height: 14px;
   width: auto;
   max-width: none;
   object-fit: contain;
@@ -1137,8 +1178,7 @@
   animation: sp-hero-in 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) 0.35s both;
 }
 .sp-art.is-dock .sp-hero > img {
-  transition: transform 0.8s cubic-bezier(0.65, 0, 0.25, 1), filter 0.8s var(--ease);
-  filter: drop-shadow(0 4px 6px rgba(70, 25, 30, 0.15));
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.25, 1);
 }
 @keyframes sp-hero-in {
   from {
