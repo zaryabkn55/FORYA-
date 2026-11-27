@@ -13,7 +13,8 @@ type Phase = 'idle' | 'checking' | 'sorted';
 
 const ROW = 46; // px between rows
 
-export function StepPrice({ product, check }: { product: Product; check: PriceCheck }) {
+/** `brandMark`: the brand's wordmark, shown in place of its name at the top of the card. */
+export function StepPrice({ product, check, brandMark }: { product: Product; check: PriceCheck; brandMark?: string }) {
   const [ref, inView] = useInView<HTMLDivElement>();
   const still = prefersStill();
 
@@ -51,10 +52,14 @@ export function StepPrice({ product, check }: { product: Product; check: PriceCh
       <div className="sp-head">
         <img src={product.imageUrl} alt="" />
         <div>
-          <span className="brand-label sp-brand">
-            <RetailerLogo name={product.brand} logo={check.offers.find((o) => o.retailer === product.brand)?.logo} size={18} />
-            {product.brand}
-          </span>
+          {brandMark ? (
+            <img className="sp-brandmark" src={brandMark} alt={product.brand} />
+          ) : (
+            <span className="brand-label sp-brand">
+              <RetailerLogo name={product.brand} logo={check.offers.find((o) => o.retailer === product.brand)?.logo} size={18} />
+              {product.brand}
+            </span>
+          )}
           <span className="sp-name">{product.name}</span>
         </div>
         <span className="sp-status">

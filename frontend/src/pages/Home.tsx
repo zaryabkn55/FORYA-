@@ -162,7 +162,7 @@ export default function Home() {
             <p className="body">Drag pieces onto your canvas. Mix what you own with what you've saved, high street to high end.</p>
           </article>
           <article className="step">
-            <StepPrice product={STEP_PIECE} check={STEP_CHECK} />
+            <StepPrice product={STEP_PIECE} check={STEP_CHECK} brandMark="/images/retailers/dior-wordmark.webp" />
             <span className="step-num">03</span>
             <h3 className="h3">Pay the right price</h3>
             <p className="body">Every piece gets a price check across retailers and resale, so you know when to buy and where.</p>
