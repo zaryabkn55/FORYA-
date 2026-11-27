@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { money } from '../../lib/format';
 import type { PriceCheck, Product } from '../../lib/types';
 import { prefersStill, useInView } from '../../lib/useInView';
 import { RetailerLogo } from '../PriceCheck';
 
 /**
- * Step 03 — "Pay the right price". FORya checks retailers one by one (each price counts up as it
- * arrives), then the rows sort themselves so the best price rises to the top, and the saving is
- * called out. Loops while on screen.
+ * Step 03 — "Pay the right price". The piece first appears on its own in the middle of the card,
+ * then shrinks into its thumbnail as FORya starts checking retailers one by one (each price counts
+ * up as it arrives). The rows then sort themselves so the best price rises to the top, and the
+ * saving is called out. Loops while on screen.
  */
-type Phase = 'idle' | 'checking' | 'sorted';
+type Phase = 'idle' | 'intro' | 'dock' | 'checking' | 'sorted';
 
 const ROW = 46; // px between rows
 
@@ -37,20 +38,52 @@ export function StepPrice({ product, check, brandMark }: { product: Product; che
     if (!inView || still) return;
     const timers: number[] = [];
     const at = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
-    // Fade the rows out first, then put them back in checking order, so they never cross mid-fade.
+    // The piece on its own, then it docks into the thumbnail, then the price check runs.
     setArrived(0);
-    at(380, () => setPhase('checking'));
-    const t0 = 880;
+    setPhase('intro');
+    // (the first 350ms let the previous round fade out before the piece comes in)
+    at(2250, () => setPhase('dock'));
+    at(3100, () => setPhase('checking'));
+    const t0 = 3400;
     offers.forEach((_, n) => at(t0 + n * 650, () => setArrived(n + 1)));
     at(t0 + offers.length * 650 + 300, () => setPhase('sorted'));
     at(t0 + offers.length * 650 + 4200, () => setCycle((c) => c + 1));
     return () => timers.forEach(clearTimeout);
   }, [inView, still, cycle, offers]);
 
+  // Docking: measure where the thumbnail is and send the big image there.
+  const heroImg = useRef<HTMLImageElement>(null);
+  const thumb = useRef<HTMLImageElement>(null);
+  const [dock, setDock] = useState<CSSProperties>({});
+  useLayoutEffect(() => {
+    if (phase !== 'dock') {
+      if (phase === 'intro') setDock({});
+      return;
+    }
+    const h = heroImg.current?.getBoundingClientRect();
+    const t = thumb.current?.getBoundingClientRect();
+    if (!h || !t || !h.height) return;
+    const k = h.width / (heroImg.current!.offsetWidth || h.width); // any scaling on the page around the card
+    const inner = t.height - 8 * k; // the thumbnail's padding
+    const s = Math.min(inner / h.height, inner / h.width);
+    const dx = (t.left + t.width / 2 - (h.left + h.width / 2)) / k;
+    const dy = (t.top + t.height / 2 - (h.top + h.height / 2)) / k;
+    setDock({ transform: `translate(${dx}px, ${dy}px) scale(${s})` });
+  }, [phase]);
+
   return (
     <div ref={ref} className={`step-art sp-art is-${phase}`} aria-label={`Price check: best price ${money(best.price)} at ${best.retailer}`}>
+      {!still && (
+        <div className="sp-hero" aria-hidden>
+          <img ref={heroImg} src={product.imageUrl} alt="" style={dock} />
+          <div className="sp-hero-label">
+            {brandMark ? <img className="sp-hero-mark" src={brandMark} alt="" /> : <span className="brand-label">{product.brand}</span>}
+            <span>{product.name}</span>
+          </div>
+        </div>
+      )}
       <div className="sp-head">
-        <img src={product.imageUrl} alt="" />
+        <img ref={thumb} className="sp-thumb" src={product.imageUrl} alt="" />
         <div>
           {brandMark ? (
             <img className="sp-brandmark" src={brandMark} alt={product.brand} />
@@ -63,7 +96,7 @@ export function StepPrice({ product, check, brandMark }: { product: Product; che
           <span className="sp-name">{product.name}</span>
         </div>
         <span className="sp-status">
-          {phase === 'sorted' ? (
+          {phase === 'sorted' || still ? (
             'Best price found'
           ) : (
             <>
