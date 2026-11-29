@@ -1,4 +1,3 @@
-import { FormEvent, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { Photo } from '../components/Photo';
@@ -8,7 +7,8 @@ import { StepLook } from '../components/home/StepLook';
 import { StepPrice } from '../components/home/StepPrice';
 import { Lookbook, type FeaturedLook } from '../components/home/Lookbook';
 import { ShopTheLook } from '../components/home/ShopTheLook';
-import { CATALOGUE, priceCheckFor, productById } from '../lib/catalogue';
+import { Hero } from '../components/home/Hero';
+import { CATALOGUE } from '../lib/catalogue';
 import { SHOWCASE_CHECK, SHOWCASE_PIECE, STEP_CHECK, STEP_PIECE } from '../lib/showcase';
 import { money } from '../lib/format';
 import { img } from '../lib/imagery';
@@ -16,8 +16,6 @@ import { useSession } from '../lib/session';
 import { useReveal } from '../lib/useReveal';
 import './home.css';
 import './home-motion.css';
-
-const PROMPTS = ['Wedding on Saturday', 'Job interview', 'Dinner in Mayfair', 'Lisbon weekend'];
 
 // Featured looks for the pinned lookbook. Photos live in public/images/looks.
 const LOOKS: FeaturedLook[] = [
@@ -42,85 +40,17 @@ export default function Home() {
   const { user } = useSession();
   const navigate = useNavigate();
   useReveal();
-  const [plan, setPlan] = useState('');
 
   const go = (title: string) => {
     const q = title.trim() ? `&title=${encodeURIComponent(title.trim())}` : '';
     navigate(user ? `/moments?new=1${q}` : `/register?next=${encodeURIComponent(`/moments?new=1${q}`)}`);
   };
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    go(plan);
-  };
 
-  // The piece tagged on the hero shot: the black top-handle bag she is carrying.
-  const heroPiece = productById('px-bottega-veneta-women-blacktote')!;
-  const heroCheck = useMemo(() => priceCheckFor(heroPiece), [heroPiece]);
 
 
   return (
     <div className="home">
-      {/* Hero ------------------------------------------------------------------------------ */}
-      <section className="container hero is-entering">
-        <div className="hero-copy">
-          <span className="eyebrow">Your style journal for every moment</span>
-          <h1 className="display">
-            You've got plans.
-            <br />
-            <span className="wink">We've got the look.</span>
-          </h1>
-          <p className="lede">
-            Tell FORYA what's coming up. We'll style it around the weather, the dress code and what's already in your wardrobe, then check every price
-            so you never overpay.
-          </p>
-
-          <form className="hero-input" onSubmit={submit}>
-            <Icon name="calendar" size={20} />
-            <input value={plan} onChange={(e) => setPlan(e.target.value)} placeholder="What's your next moment?" aria-label="What's your next moment?" />
-            <button className="btn btn-primary">
-              Style it <Icon name="arrowRight" size={18} />
-            </button>
-          </form>
-          <div className="row wrap" style={{ gap: 8 }}>
-            {PROMPTS.map((p) => (
-              <button key={p} className="chip" onClick={() => go(p)}>
-                {p}
-              </button>
-            ))}
-          </div>
-          {!user && (
-            <p className="small" style={{ margin: 0 }}>
-              Already planning?{' '}
-              <Link to="/login" style={{ fontWeight: 600, color: 'var(--ink)' }}>
-                Log in to see your moments
-              </Link>
-            </p>
-          )}
-        </div>
-
-        <div className="hero-art">
-          <Photo src={img('edHero')} alt="A black blazer, white denim and an armful of Frieze, London" className="hero-photo" eager position="50% 35%" />
-          <div className="float-card float-moment">
-            <span className="eyebrow">Up next</span>
-            <div className="h4">The art fair, Saturday.</div>
-            <div className="row small" style={{ gap: 6 }}>
-              <Icon name="sun" size={15} /> 15° · Regent's Park
-            </div>
-          </div>
-          <div className="float-card float-price">
-            <img src={heroPiece.imageUrl} alt="" />
-            <div className="stack" style={{ gap: 4 }}>
-              <span className="brand-label">{heroPiece.brand}</span>
-              <span className="h4" style={{ fontSize: 14 }}>
-                {heroPiece.name}
-              </span>
-              <span className="small">
-                Best price <strong style={{ color: 'var(--ink)' }}>{money(heroCheck.best.price)}</strong>
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero go={go} signedIn={!!user} />
 
       {/* Brand strip ----------------------------------------------------------------------- */}
       <section className="brand-strip">
